@@ -10,8 +10,8 @@
 
 #define MA_NO_PTHREAD_IN_HEADER
 #define MA_NO_RUNTIME_LINKING
-#define SAMPLES_NUM 512
-#define SAMPLE_RATE 44100
+#define SAMPLES_NUM 960
+#define SAMPLE_RATE 48000
 #define CHANNELS_NUM 2
 
 #include <SDL.h>
@@ -71,7 +71,7 @@ void data_callback(void* pUserData, ma_uint8* pBuffer, int bufferSizeInBytes)
     
     for (int i = 0; i < bufferSizeInBytes / 2; i++) 
     {
-        pBufferS16[i] = (int16_t)(bufferF32[i] * 32767.0f - 1.0f);
+        float v = bufferF32[i] * 0.8f; v = v > 1.0f ? 1.0f : v < -1.0f ? -1.0f : v; pBufferS16[i] = (int16_t)(v * 32767.0f);
     }
 }
 
@@ -120,7 +120,7 @@ tAudioBackend_error_code AudioBackend_Init(void) {
     desiredSpec.callback = data_callback;
     desiredSpec.userdata = NULL;
     
-    deviceID = SDL_OpenAudioDevice(NULL, 0, &desiredSpec, &obtainedSpec, SDL_AUDIO_ALLOW_ANY_CHANGE);
+    deviceID = SDL_OpenAudioDevice(NULL, 0, &desiredSpec, &obtainedSpec, 0);
 
     if (deviceID == 0)
     {
